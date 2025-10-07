@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: account-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/accounts/**
+          filters:
+            - AddRequestHeader=X-Gateway, SpringCloudGateway  #add header to the request -> X-Gateway: SpringCloudGateway
+            - RewritePath=/accounts/(?<segment>.*), /${segment} # Rewrites the request path using a regular expression.
+                                                          # here if request /accounts/data/123  ?  /data/123
+
+        - id: card-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/cards/**
+          filters:
+            - name: CustomRouteFilter
